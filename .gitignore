@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.envrc
+storage/
+manualscope-output/
+*.local.yaml
+.DS_Store
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
