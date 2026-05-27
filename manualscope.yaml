@@ -1,0 +1,71 @@
+# Manualscope config TEMPLATE — safe to commit.
+#
+# This file contains NO real credentials or target URLs, only placeholders.
+# Nothing about the tool is tied to a specific app; you point it at any web
+# application entirely through this config.
+#
+# To run against your own app:
+#   1. Copy this file to `manualscope.local.yaml` (gitignored).
+#   2. Fill in your real start_url, username, and login selectors there.
+#   3. Put the password in an environment variable and reference it by NAME:
+#          export APP_PASSWORD='...'      # in your shell / .envrc
+#          password_env: APP_PASSWORD     # in the config
+#      `password_env` is ONLY ever an env-var name. As a last resort you may
+#      set a literal `password:` in the LOCAL file only — never here.
+#
+# Manualscope auto-uses manualscope.local.yaml when present, so once you've
+# created it you can just run `uv run manualscope`.
+
+environment: staging
+mode: read-only
+
+runs:
+  - role: ExampleRole
+    # domain: optional — auto-derived from start_url's host when omitted.
+    start_url: https://app.example.com/
+    auth:
+      strategy: form
+      username: you@example.com
+      password_env: APP_PASSWORD          # name of the env var holding the password
+      username_selector: "#username"
+      password_selector: "#password"
+      submit_selector: "button[type=submit]"
+      success_url_contains: example.com
+
+  # Add one entry per role / domain you want documented. Each inherits the
+  # crawl / safety / output / llm sections below.
+  # - role: AnotherRole
+  #   start_url: https://other.example.com/
+  #   auth:
+  #     strategy: form
+  #     username: admin@other.example.com
+  #     password_env: OTHER_APP_PASSWORD
+  #     username_selector: "#email"
+  #     password_selector: "#password"
+  #     submit_selector: "button[type=submit]"
+  #     success_url_contains: other.example.com
+
+crawl:
+  max_pages: 200
+  concurrency: 2
+  request_delay_ms: 250
+
+safety:
+  deny_text:
+    - Approve transfer
+
+output:
+  # Where every run writes; combined with layout below.
+  base_dir: ./manualscope-output
+  # Placeholders: {domain}, {role}. Both are slugified.
+  layout: "{domain}/{role}"
+  include_screenshots: true
+
+# LLM polish for prose in each feature doc.
+# Set provider: anthropic + model: claude-sonnet-4-6 to use Claude instead.
+llm:
+  enabled: true
+  provider: ollama
+  model: mistral
+  # api_key: optional inline; otherwise read from ANTHROPIC_API_KEY env var
+  max_features: 50
