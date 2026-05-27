@@ -137,10 +137,6 @@ The target apps in scope here are SPAs where every screen shares one URL and nav
 6. **Dedup.** Each screenshot is checked by SHA-256 (exact) and by perceptual hash (dHash with Hamming distance ≤ 4) so near-duplicate pages (cursor highlight, font AA jitter) are dropped.
 7. **LLM polish.** For each feature, the crawl observations (headings, actions, forms, CRUD inventory, table state) are sent to the configured LLM in JSON-mode. The response fills the 5 canonical sections; if the LLM is disabled or returns unparseable output, a deterministic fallback fills the same sections from raw observations.
 
-## Safety
-
-Read-only by default. The crawler will **never** click anything classified as `update / delete / archive / submit`, never submit a form, never hit a URL matching the deny-text/-selector list, and never leave the start-URL origin. See [docs/SAFETY.md](docs/SAFETY.md) for the full guardrail model.
-
 ## Tech
 
 - **Python 3.11+** with async Playwright.
@@ -172,4 +168,3 @@ manualscope/
 - The CRUD classifier is label-text based; obscure labels fall back to `other`.
 - "Final action" mutation buttons inside a captured form are detected but never clicked — submission outcomes are not observed.
 - The crawler explores one representative row per table; multi-row outcomes (mass-edit toolbars, bulk-action UIs) aren't covered.
-- Rate limiting / circuit-breaker described in [docs/SAFETY.md](docs/SAFETY.md) §4 is not implemented yet; the per-request delay (`crawl.request_delay_ms`) is the only throttle today.
